@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if item else 'Добавление' }} подразделения{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>{{ 'Редактирование подразделения' if item else 'Добавление подразделения' }}</h1></div>
+</div>
+
+<form method="post" class="card">
+    <div class="form-grid">
+        <div class="field">
+            <label>Название *</label>
+            <input type="text" name="name" required value="{{ item.name if item else '' }}">
+        </div>
+        <div class="field">
+            <label>Расположение</label>
+            <input type="text" name="location" value="{{ item.location if item else '' }}">
+        </div>
+        <div class="field">
+            <label>Телефон</label>
+            <input type="text" name="phone" value="{{ item.phone if item else '' }}">
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ 'Сохранить изменения' if item else 'Добавить' }}</button>
+            <a href="{{ url_for('main.department_list') }}" class="btn btn-outline">Отмена</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

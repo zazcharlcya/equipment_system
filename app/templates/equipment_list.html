@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Техника — Учёт техники{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Техника</h1>
+        <p class="subtitle">Реестр компьютерной техники организации ({{ items|length }})</p>
+    </div>
+    <a href="{{ url_for('main.equipment_add') }}" class="btn btn-primary">+ Добавить технику</a>
+</div>
+
+<form class="filters-bar" method="get">
+    <input type="text" name="q" placeholder="Поиск: инв. №, модель, серийный №" value="{{ filters.get('q','') }}">
+    <select name="category_id">
+        <option value="">Все категории</option>
+        {% for c in categories %}
+        <option value="{{ c.category_id }}" {{ 'selected' if filters.get('category_id')|string == c.category_id|string }}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="status_id">
+        <option value="">Все статусы</option>
+        {% for s in statuses %}
+        <option value="{{ s.status_id }}" {{ 'selected' if filters.get('status_id')|string == s.status_id|string }}>{{ s.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="department_id">
+        <option value="">Все подразделения</option>
+        {% for d in departments %}
+        <option value="{{ d.department_id }}" {{ 'selected' if filters.get('department_id')|string == d.department_id|string }}>{{ d.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline btn-sm">Применить</button>
+    <a href="{{ url_for('main.equipment_list') }}" class="btn btn-outline btn-sm">Сбросить</a>
+</form>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Инв. №</th><th>Категория</th><th>Модель</th><th>Статус</th>
+                <th>Подразделение</th><th>Сотрудник</th><th>Стоимость</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for e in items %}
+            <tr>
+                <td class="mono"><a href="{{ url_for('main.equipment_detail', equipment_id=e.equipment_id) }}">{{ e.inventory_number }}</a></td>
+                <td>{{ e.category.name }}</td>
+                <td>{{ e.model }}</td>
+                <td>
+                    {% set s = e.status.name %}
+                    <span class="badge {{ 'badge-ok' if s == 'В эксплуатации' else ('badge-warn' if s in ['В ремонте','Списано'] else 'badge-neutral') }}">{{ s }}</span>
+                </td>
+                <td>{{ e.department.name if e.department else "—" }}</td>
+                <td>{{ e.employee.full_name if e.employee else "—" }}</td>
+                <td class="mono">{{ "{:,.0f}".format(e.purchase_price).replace(",", " ") if e.purchase_price else "—" }} ₽</td>
+                <td style="white-space:nowrap;">
+                    <a href="{{ url_for('main.equipment_edit', equipment_id=e.equipment_id) }}" class="btn btn-outline btn-sm">Изм.</a>
+                    <form action="{{ url_for('main.equipment_delete', equipment_id=e.equipment_id) }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить технику {{ e.inventory_number }}?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Удал.</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8" class="empty-state">Ничего не найдено по заданным условиям</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

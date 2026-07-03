@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Сотрудники — Учёт техники{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Сотрудники</h1>
+        <p class="subtitle">Список сотрудников организации ({{ items|length }})</p>
+    </div>
+    <a href="{{ url_for('main.employee_add') }}" class="btn btn-primary">+ Добавить сотрудника</a>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>ФИО</th><th>Должность</th><th>Подразделение</th><th>Телефон</th><th>Email</th><th>Техники за ним</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for e in items %}
+            <tr>
+                <td>{{ e.full_name }} {% if not e.is_active %}<span class="badge badge-neutral">неактивен</span>{% endif %}</td>
+                <td>{{ e.position or "—" }}</td>
+                <td>{{ e.department.name }}</td>
+                <td class="mono">{{ e.phone or "—" }}</td>
+                <td>{{ e.email or "—" }}</td>
+                <td>{{ e.equipment_items|length }}</td>
+                <td style="white-space:nowrap;">
+                    <a href="{{ url_for('main.employee_edit', employee_id=e.employee_id) }}" class="btn btn-outline btn-sm">Изм.</a>
+                    <form action="{{ url_for('main.employee_delete', employee_id=e.employee_id) }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить сотрудника {{ e.full_name }}?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Удал.</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="empty-state">Сотрудники не добавлены</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

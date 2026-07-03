@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — Учёт техники{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Дашборд</h1>
+        <p class="subtitle">Сводная статистика по учёту компьютерной техники организации</p>
+    </div>
+    <a href="{{ url_for('main.equipment_add') }}" class="btn btn-primary">+ Добавить технику</a>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_equipment }}</div>
+        <div class="stat-label">Единиц техники</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ "{:,.0f}".format(total_cost).replace(",", " ") }} ₽</div>
+        <div class="stat-label">Балансовая стоимость</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ by_department|length }}</div>
+        <div class="stat-label">Подразделений с техникой</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ recent_history|length }}</div>
+        <div class="stat-label">Событий за последнее время</div>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="card">
+        <h2>Техника по категориям</h2>
+        <canvas id="chartCategory" height="220"></canvas>
+    </div>
+    <div class="card">
+        <h2>Техника по статусам</h2>
+        <canvas id="chartStatus" height="220"></canvas>
+    </div>
+</div>
+
+<h2 class="section-title">Последние события в истории учёта</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Дата</th><th>Техника</th><th>Действие</th><th>Сотрудник</th><th>Подразделение</th></tr>
+        </thead>
+        <tbody>
+        {% for h in recent_history %}
+            <tr>
+                <td class="mono">{{ h.action_date.strftime("%d.%m.%Y %H:%M") }}</td>
+                <td><a href="{{ url_for('main.equipment_detail', equipment_id=h.equipment_id) }}">{{ h.equipment.inventory_number }}</a></td>
+                <td><span class="badge badge-info">{{ h.action_type.name }}</span></td>
+                <td>{{ h.employee.full_name if h.employee else "—" }}</td>
+                <td>{{ h.department.name if h.department else "—" }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="empty-state">История пуста</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+async function loadChart(url, canvasId, colorSet) {
+    const res = await fetch(url);
+    const data = await res.json();
+    new Chart(document.getElementById(canvasId), {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                data: data.values,
+                backgroundColor: colorSet,
+                borderRadius: 6,
+                maxBarThickness: 36
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEF1F4' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+}
+loadChart("{{ url_for('main.api_stats_by_category') }}", "chartCategory", "#2563EB");
+loadChart("{{ url_for('main.api_stats_by_status') }}", "chartStatus", "#027A48");
+</script>
+{% endblock %}

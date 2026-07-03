@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Справочники — Учёт техники{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Справочники</h1>
+        <p class="subtitle">Категории техники и поставщики. Статусы техники — фиксированный справочник.</p>
+    </div>
+</div>
+
+<div class="ref-columns">
+    <div class="card">
+        <h2>Категории техники</h2>
+        <form class="inline-form" action="{{ url_for('main.category_add') }}" method="post">
+            <input type="text" name="name" placeholder="Новая категория" required>
+            <button type="submit" class="btn btn-primary btn-sm">+</button>
+        </form>
+        {% for c in categories %}
+        <div class="list-item">
+            <span>{{ c.name }}</span>
+            <form action="{{ url_for('main.category_delete', category_id=c.category_id) }}" method="post" onsubmit="return confirm('Удалить категорию {{ c.name }}?');">
+                <button type="submit" class="btn btn-danger btn-sm">Удал.</button>
+            </form>
+        </div>
+        {% else %}
+        <p class="empty-state">Нет категорий</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Статусы техники</h2>
+        <p class="subtitle" style="margin-bottom:12px;">Фиксированный список (не редактируется из UI, чтобы не ломать бизнес-логику триггеров).</p>
+        {% for s in statuses %}
+        <div class="list-item"><span>{{ s.name }}</span></div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Поставщики</h2>
+        <form class="inline-form" action="{{ url_for('main.supplier_add') }}" method="post">
+            <input type="text" name="name" placeholder="Название поставщика" required>
+            <button type="submit" class="btn btn-primary btn-sm">+</button>
+        </form>
+        {% for s in suppliers %}
+        <div class="list-item">
+            <span>{{ s.name }}</span>
+            <form action="{{ url_for('main.supplier_delete', supplier_id=s.supplier_id) }}" method="post" onsubmit="return confirm('Удалить поставщика {{ s.name }}?');">
+                <button type="submit" class="btn btn-danger btn-sm">Удал.</button>
+            </form>
+        </div>
+        {% else %}
+        <p class="empty-state">Нет поставщиков</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

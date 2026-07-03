@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Подразделения — Учёт техники{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Подразделения</h1>
+        <p class="subtitle">Структурные подразделения организации ({{ items|length }})</p>
+    </div>
+    <a href="{{ url_for('main.department_add') }}" class="btn btn-primary">+ Добавить подразделение</a>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Название</th><th>Расположение</th><th>Телефон</th><th>Сотрудников</th><th></th></tr></thead>
+        <tbody>
+        {% for d in items %}
+            <tr>
+                <td>{{ d.name }}</td>
+                <td>{{ d.location or "—" }}</td>
+                <td class="mono">{{ d.phone or "—" }}</td>
+                <td>{{ d.employees|length }}</td>
+                <td style="white-space:nowrap;">
+                    <a href="{{ url_for('main.department_edit', department_id=d.department_id) }}" class="btn btn-outline btn-sm">Изм.</a>
+                    <form action="{{ url_for('main.department_delete', department_id=d.department_id) }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить подразделение {{ d.name }}?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Удал.</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="empty-state">Подразделения не добавлены</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

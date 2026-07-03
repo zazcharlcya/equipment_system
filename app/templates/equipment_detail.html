@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ item.inventory_number }} — Учёт техники{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ item.inventory_number }} — {{ item.model }}</h1>
+        <p class="subtitle">{{ item.category.name }}</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+        <a href="{{ url_for('main.equipment_edit', equipment_id=item.equipment_id) }}" class="btn btn-outline">Редактировать</a>
+        <a href="{{ url_for('main.equipment_list') }}" class="btn btn-outline">← К списку</a>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+    <div class="detail-grid">
+        <div class="detail-item"><div class="label">Серийный номер</div><div class="value mono">{{ item.serial_number or "—" }}</div></div>
+        <div class="detail-item"><div class="label">Статус</div><div class="value">{{ item.status.name }}</div></div>
+        <div class="detail-item"><div class="label">Подразделение</div><div class="value">{{ item.department.name if item.department else "—" }}</div></div>
+        <div class="detail-item"><div class="label">Закреплён за</div><div class="value">{{ item.employee.full_name if item.employee else "—" }}</div></div>
+        <div class="detail-item"><div class="label">Поставщик</div><div class="value">{{ item.supplier.name if item.supplier else "—" }}</div></div>
+        <div class="detail-item"><div class="label">Дата покупки</div><div class="value">{{ item.purchase_date or "—" }}</div></div>
+        <div class="detail-item"><div class="label">Стоимость</div><div class="value mono">{{ "{:,.0f}".format(item.purchase_price).replace(",", " ") if item.purchase_price else "—" }} ₽</div></div>
+        <div class="detail-item"><div class="label">Гарантия до</div><div class="value">{{ item.warranty_until or "—" }}</div></div>
+    </div>
+    {% if item.notes %}
+    <div class="detail-item"><div class="label">Примечания</div><div class="value">{{ item.notes }}</div></div>
+    {% endif %}
+</div>
+
+<h2 class="section-title">История использования</h2>
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Дата</th><th>Действие</th><th>Сотрудник</th><th>Подразделение</th><th>Комментарий</th></tr></thead>
+        <tbody>
+        {% for h in history %}
+            <tr>
+                <td class="mono">{{ h.action_date.strftime("%d.%m.%Y %H:%M") }}</td>
+                <td><span class="badge badge-info">{{ h.action_type.name }}</span></td>
+                <td>{{ h.employee.full_name if h.employee else "—" }}</td>
+                <td>{{ h.department.name if h.department else "—" }}</td>
+                <td>{{ h.comment or "—" }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="empty-state">История по данной технике пока пуста</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if item else 'Добавление' }} сотрудника{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ 'Редактирование сотрудника' if item else 'Добавление сотрудника' }}</h1>
+    </div>
+</div>
+
+<form method="post" class="card">
+    <div class="form-grid">
+        <div class="field">
+            <label>ФИО *</label>
+            <input type="text" name="full_name" required value="{{ item.full_name if item else '' }}">
+        </div>
+        <div class="field">
+            <label>Должность</label>
+            <input type="text" name="position" value="{{ item.position if item else '' }}">
+        </div>
+        <div class="field">
+            <label>Подразделение *</label>
+            <select name="department_id" required>
+                {% for d in departments %}
+                <option value="{{ d.department_id }}" {{ 'selected' if item and item.department_id == d.department_id }}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label>Телефон</label>
+            <input type="text" name="phone" value="{{ item.phone if item else '' }}">
+        </div>
+        <div class="field">
+            <label>Email</label>
+            <input type="email" name="email" value="{{ item.email if item else '' }}">
+        </div>
+        <div class="field">
+            <label>Статус</label>
+            <select name="is_active">
+                <option value="1" {{ 'selected' if not item or item.is_active }}>Активен</option>
+                <option value="" {{ 'selected' if item and not item.is_active }}>Неактивен</option>
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ 'Сохранить изменения' if item else 'Добавить сотрудника' }}</button>
+            <a href="{{ url_for('main.employee_list') }}" class="btn btn-outline">Отмена</a>
+        </div>
+    </div>
+</form>
+{% endblock %}
